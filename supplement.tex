@@ -1,0 +1,672 @@
+\documentclass[twoside]{article}
+
+\usepackage[preprint]{aistats2027}
+\usepackage[round,authoryear]{natbib}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{microtype}
+\usepackage{url}
+
+\renewcommand{\bibname}{References}
+\renewcommand{\bibsection}{\subsubsection*{\bibname}}
+\bibliographystyle{apalike}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\kl}{\operatorname{kl}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\Amap}{A_{\rho}}
+\newcommand{\Qmap}{Q_{\rho}}
+
+\begin{document}
+
+\runningauthor{}
+
+\twocolumn[
+\aistatstitle{Supplement: The Exponential KL Boundary in Robust PAC Learning}
+
+\aistatsauthor{Pahan Dewasurendra}
+
+\aistatsaddress{Johns Hopkins University}
+]
+
+\appendix
+
+\section{Binary Event Inflation}
+\label{app:event}
+
+We first prove the reduction from robust zero-one risk to a binary event.
+
+\begin{proposition}[Event inflation]
+\label{prop:supp-event}
+Let $E$ be a measurable event with $P(E)=p$. Then
+\begin{equation}
+ \begin{aligned}
+ &\sup_{Q\ll P:\KL(Q\|P)\leq\rho}Q(E)\\
+ &\hspace{12mm}=\max\{q\in[p,1]:\kl(q\|p)\leq\rho\}.
+ \end{aligned}
+ \label{eq:supp-event}
+\end{equation}
+The right side is continuous and increasing in $p$, strictly increasing for
+$p<e^{-\rho}$, and equal to one for $p\geq e^{-\rho}$.
+\end{proposition}
+
+\begin{proof}
+Apply the data-processing inequality for KL divergence to the measurable map
+$z\mapsto\boldsymbol 1\{z\in E\}$. Every feasible $Q$ with $Q(E)=q$ satisfies
+$\kl(q\|p)\leq\KL(Q\|P)\leq\rho$. This proves the upper bound.
+
+Conversely, for $p,q\in(0,1)$ define
+\begin{equation*}
+ \frac{dQ_q}{dP}
+ =\frac qp\boldsymbol 1_E+\frac{1-q}{1-p}\boldsymbol 1_{E^c}.
+\end{equation*}
+Then $Q_q(E)=q$ and $\KL(Q_q\|P)=\kl(q\|p)$. Endpoint cases follow by
+limits. This proves equality.
+
+For $p\in(0,1)$, the function $q\mapsto\kl(q\|p)$ is continuous and strictly
+increasing on $[p,1]$. Its value at one is $\log(1/p)$. Thus the upper root is
+one exactly when $p\geq e^{-\rho}$. Below this threshold, implicit
+differentiation of $\kl(q\|p)=\rho$ gives
+\begin{equation}
+ \frac{dq}{dp}
+ =\frac{q-p}{p(1-p)
+ \log\{q(1-p)/[p(1-q)]\}}>0.
+ \label{eq:supp-Q-prime}
+\end{equation}
+Continuity at the threshold and endpoints follows from the defining binary
+constraint.
+\end{proof}
+
+The same proof applies to the error event of any classifier and establishes
+Proposition 1 in the main paper.
+
+\section{The KL Inverse Scale}
+\label{app:inverse}
+
+Recall that $\Amap(q)$ is the unique $p\in(0,q)$ satisfying
+$\kl(q\|p)=\rho$, with endpoint values $\Amap(0)=0$ and
+$\Amap(1)=e^{-\rho}$.
+
+\begin{lemma}[Exponential sandwich and asymptotic]
+\label{lem:supp-sandwich}
+For $q\in(0,1)$,
+\begin{equation}
+ e^{-1}q e^{-\rho/q}\leq\Amap(q)\leq q e^{-\rho/q}.
+ \label{eq:supp-sandwich}
+\end{equation}
+For fixed $\rho>0$,
+\begin{equation}
+ \Amap(q)=e^{-1}q e^{-\rho/q}(1+o(1))
+ \quad\text{as }q\downarrow0.
+ \label{eq:supp-A-asymp}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put $p=\Amap(q)$. Since $0<p<q<1$,
+\begin{equation*}
+ (1-q)\log(1-q)
+ \leq(1-q)\log\frac{1-q}{1-p}\leq0.
+\end{equation*}
+The elementary inequality $\log(1-q)\geq-q/(1-q)$ bounds the left side by
+$-q$. Using $\kl(q\|p)=\rho$ gives
+\begin{equation*}
+ \rho\leq q\log\frac qp\leq\rho+q.
+\end{equation*}
+Solving these inequalities for $p$ proves \eqref{eq:supp-sandwich}.
+
+The sandwich implies $p/q\to0$. Therefore
+\begin{align*}
+ (1-q)\log\frac{1-q}{1-p}
+ &=(1-q)\{-q+p+O(q^2+p^2)\}\\
+ &=-q+o(q).
+\end{align*}
+Substitution into the binary constraint yields
+\begin{equation*}
+ \log\frac qp=\frac\rho q+1+o(1),
+\end{equation*}
+which proves \eqref{eq:supp-A-asymp}.
+\end{proof}
+
+Implicit differentiation will also be useful.
+
+\begin{lemma}[Inverse derivative]
+\label{lem:supp-derivative}
+The inverse $\Amap$ is continuously differentiable on $(0,1)$ and, with
+$p=\Amap(q)$,
+\begin{equation}
+ \Amap'(q)=\frac{p(1-p)}{q-p}
+ \log\frac{q(1-p)}{p(1-q)}.
+ \label{eq:supp-A-prime}
+\end{equation}
+If $q\leq1/2$, then
+\begin{equation}
+ \Amap'(q)\geq\frac{\rho p}{2q^2}
+ \geq\frac{\rho}{2e q}e^{-\rho/q}.
+ \label{eq:supp-A-prime-lower}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $F(q,p)=\kl(q\|p)-\rho$, direct differentiation gives
+\begin{align*}
+ \partial_qF&=\log\frac{q(1-p)}{p(1-q)},\\
+ \partial_pF&=\frac{p-q}{p(1-p)}.
+\end{align*}
+Both are nonzero on $0<p<q<1$, so the implicit function theorem proves
+\eqref{eq:supp-A-prime}. The logarithm in that equation is at least
+$\log(q/p)$, which is at least $\rho/q$ by
+\eqref{eq:supp-sandwich}. Also $q-p\leq q$ and $1-p\geq1/2$ when
+$q\leq1/2$. These facts prove the first lower bound. The second follows from
+the lower side of \eqref{eq:supp-sandwich}.
+\end{proof}
+
+\section{Realizable Reduction}
+\label{app:realizable}
+
+\begin{proof}[Proof of Theorem 3 in the main paper]
+For every classifier $g$, Proposition~\ref{prop:supp-event} gives robust risk
+$\Qmap(\operatorname{err}_P(g))$. Since $\Qmap$ is increasing and
+$\Qmap(\Amap(\epsilon))=\epsilon$,
+\begin{equation*}
+ \Qmap(\operatorname{err}_P(g))\leq\epsilon
+ \quad\Longleftrightarrow\quad
+ \operatorname{err}_P(g)\leq\Amap(\epsilon).
+\end{equation*}
+This equivalence holds pointwise for every data set, every internal random
+seed of the learner, and every realizable distribution. Taking the infimum
+over sample sizes and learners proves the exact sample-complexity identity.
+
+For a class of VC dimension $d$ with at least three members, the optimal
+ordinary realizable sample complexity is
+\begin{equation*}
+ \Theta\left(\frac{d+\log(1/\delta)}{a}\right)
+\end{equation*}
+at ordinary accuracy $a$ \citep{hanneke2016optimal}. Set
+$a=\Amap(\epsilon)$ and apply Lemma~\ref{lem:supp-sandwich}.
+\end{proof}
+
+\section{A Monotone-Transform ERM Bound}
+\label{app:generic}
+
+We give a self-contained reduction from a standard relative VC inequality to
+the inverse-increment modulus. Let $p_h$ and $\widehat p_h$ denote population
+and empirical error.
+
+\begin{lemma}[Localized ERM error]
+\label{lem:supp-localized}
+There is a universal $C_0$ such that the following holds. Let
+$\widehat h$ be an empirical risk minimizer over a class of VC dimension $d$,
+and let $p_*=\inf_{h\in\cH}p_h$. With probability at least $1-\delta$,
+\begin{equation}
+ \begin{aligned}
+ p_{\widehat h}-p_*
+ &\leq C_0\{\sqrt{p_*\gamma_n}+\gamma_n\},\\
+ \gamma_n&=\frac{d\log(2en/d)+\log(8/\delta)}n.
+ \end{aligned}
+ \label{eq:supp-localized}
+\end{equation}
+The statement holds for an approximate population minimizer by taking a
+limit if the infimum is not attained.
+\end{lemma}
+
+\begin{proof}
+A standard relative VC bound states that, after increasing a universal
+constant, simultaneously for all $h\in\cH$,
+\begin{equation}
+ |p_h-\widehat p_h|
+ \leq2\sqrt{p_h\gamma_n}+2\gamma_n.
+ \label{eq:supp-relative-vc}
+\end{equation}
+See, for example, \citet{boucheron2005classification}. Choose $h_*$ with
+$p_{h_*}$ arbitrarily close to $p_*$. Empirical optimality and
+\eqref{eq:supp-relative-vc} imply, with $x=p_{\widehat h}$,
+\begin{equation*}
+ x\leq p_*+2\sqrt{p_*\gamma_n}
+ +2\sqrt{x\gamma_n}+4\gamma_n,
+\end{equation*}
+up to an arbitrarily small approximation term. Solving this quadratic
+inequality in $\sqrt{x}$ gives
+$x-p_*\leq C_0(\sqrt{p_*\gamma_n}+\gamma_n)$ for a universal $C_0$.
+\end{proof}
+
+\begin{theorem}[Inverse-increment bound]
+\label{thm:supp-generic}
+Let $Q:[0,1]\to[0,1]$ be continuous, satisfy $Q(0)=0$, and be strictly
+increasing until a possible terminal plateau at one. Let $A$ be its inverse
+lower branch. Assume a measurable empirical risk minimizer exists. Define
+\begin{equation*}
+ \beta_Q(\epsilon)=\inf_{0\leq q\leq1-\epsilon}
+ \frac{[A(q+\epsilon)-A(q)]^2}{A(q+\epsilon)}.
+\end{equation*}
+There is a universal $C$ such that ERM has transformed excess risk at most
+$\epsilon$ with probability at least $1-\delta$ if
+\begin{equation}
+ n\geq\frac C{\beta_Q(\epsilon)}
+ \left[d\log\frac e{\beta_Q(\epsilon)}+\log\frac1\delta\right].
+ \label{eq:supp-generic-n}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+If $Q(p_*)>1-\epsilon$, every classifier has transformed excess at most
+$\epsilon$. Otherwise put $q=Q(p_*)$ and
+\begin{equation*}
+ \Delta=A(q+\epsilon)-A(q).
+\end{equation*}
+Then $p_*=A(q)$ and $p_*+\Delta=A(q+\epsilon)$. By definition,
+\begin{equation}
+ \beta_Q(\epsilon)\leq\frac{\Delta^2}{p_*+\Delta}\leq\Delta.
+ \label{eq:supp-beta-use}
+\end{equation}
+Suppose $\gamma_n\leq c\beta_Q(\epsilon)$, where $c>0$ is a sufficiently small
+universal constant. Equations \eqref{eq:supp-localized} and
+\eqref{eq:supp-beta-use} give
+\begin{align*}
+ p_{\widehat h}-p_*
+ &\leq C_0\left(
+ \sqrt{c p_*\frac{\Delta^2}{p_*+\Delta}}+c\Delta\right)\\
+ &\leq C_0(\sqrt c+c)\Delta\leq\Delta.
+\end{align*}
+Monotonicity now gives $Q(p_{\widehat h})-Q(p_*)\leq\epsilon$.
+
+It remains to make the sample condition explicit. A standard
+self-consistency calculation shows that \eqref{eq:supp-generic-n}, after
+increasing $C$, implies $n\geq d$ and $\gamma_n\leq c\beta_Q(\epsilon)$.
+For completeness, write $b=\beta_Q(\epsilon)$. The premise gives
+$n/d\geq(C/b)\log(e/b)$. Hence
+$\log(2en/d)\leq C'\log(e/b)$, after increasing $C$. The confidence term is
+controlled directly by the second term in \eqref{eq:supp-generic-n}.
+\end{proof}
+
+\section{The KL Modulus}
+\label{app:kl-modulus}
+
+Define
+\begin{equation*}
+ \beta_{\rho}(\epsilon)=
+ \inf_{0\leq q\leq1-\epsilon}
+ \frac{[\Amap(q+\epsilon)-\Amap(q)]^2}{\Amap(q+\epsilon)}.
+\end{equation*}
+
+\begin{theorem}[KL inverse-increment modulus]
+\label{thm:supp-beta}
+For every fixed $\rho>0$, there are $c_\rho>0$ and
+$\epsilon_\rho>0$ such that
+\begin{equation}
+ c_\rho\Amap(\epsilon)
+ \leq\beta_\rho(\epsilon)\leq\Amap(\epsilon)
+ \label{eq:supp-beta-kl}
+\end{equation}
+for $0<\epsilon\leq\epsilon_\rho$.
+\end{theorem}
+
+\begin{proof}
+The choice $q=0$ gives the upper bound. We prove the reverse bound uniformly
+over $q$. Put $s=q+\epsilon$ and
+\begin{equation*}
+ B(q)=\frac{[\Amap(s)-\Amap(q)]^2}{\Amap(s)}.
+\end{equation*}
+Choose
+\begin{equation*}
+ \eta=\min\{\rho/4,1/4\}.
+\end{equation*}
+We consider three ranges.
+
+\paragraph{Range 1: $0\leq q\leq\sqrt2\epsilon$.}
+For $q>0$, Lemma~\ref{lem:supp-sandwich} gives
+\begin{align}
+ \frac{\Amap(q)}{\Amap(s)}
+ &\leq e\frac qs
+ \exp\left\{-\rho\left(\frac1q-\frac1s\right)\right\}\nonumber\\
+ &\leq e\exp\left\{-\frac{\rho}
+ {\sqrt2(1+\sqrt2)\epsilon}\right\}=o(1).
+ \label{eq:supp-ratio-small}
+\end{align}
+The case $q=0$ has ratio zero. For all sufficiently small $\epsilon$, the
+ratio in \eqref{eq:supp-ratio-small} is at most $1/2$. Therefore
+\begin{equation*}
+ B(q)\geq\frac14\Amap(s)\geq\frac14\Amap(\epsilon).
+\end{equation*}
+
+\paragraph{Range 2: $q\geq\sqrt2\epsilon$ and $s\leq\eta$.}
+The function $u\mapsto u^{-1}e^{-\rho/u}$ is increasing on $(0,\eta]$.
+Lemma~\ref{lem:supp-derivative} therefore gives
+\begin{equation}
+ \Amap(s)-\Amap(q)
+ \geq\frac{\rho\epsilon}{2e q}e^{-\rho/q}.
+ \label{eq:supp-increment-mid}
+\end{equation}
+Use the upper sandwich bounds for $\Amap(s)$ and $\Amap(\epsilon)$. With
+$c=q/\epsilon\geq\sqrt2$, we obtain
+\begin{align}
+ \frac{B(q)}{\Amap(\epsilon)}
+ &\geq\frac{\rho^2}
+ {4e^2c^2(c+1)\epsilon^2}
+ \exp\left\{\frac\rho\epsilon
+ \left(1-\frac2c+\frac1{c+1}\right)\right\}.
+ \label{eq:supp-mid-ratio}
+\end{align}
+The exponent in parentheses is nonnegative at $c=\sqrt2$ and is increasing
+for larger $c$. On $[\sqrt2,2]$, the polynomial prefactor diverges. On
+$[2,\eta/\epsilon]$, the exponent is at least $1/3$, while the reciprocal
+polynomial factor is at worst order $\epsilon$. The exponential term then
+dominates uniformly. Thus the right side of \eqref{eq:supp-mid-ratio} is at
+least one for all sufficiently small $\epsilon$.
+
+\paragraph{Range 3: $s>\eta$.}
+For sufficiently small $\epsilon$, Range 1 is excluded and $q\geq\eta/2$.
+Equation \eqref{eq:supp-A-prime} and the exponential sandwich give, uniformly
+for $u\in[\eta/2,1)$,
+\begin{equation*}
+ \Amap'(u)
+ \geq\rho\Amap(\eta/2)(1-e^{-\rho})=:m_\rho>0.
+\end{equation*}
+Consequently $\Amap(s)-\Amap(q)\geq m_\rho\epsilon$. Since
+$\Amap(s)\leq1$,
+\begin{equation*}
+ B(q)\geq m_\rho^2\epsilon^2.
+\end{equation*}
+By Lemma~\ref{lem:supp-sandwich},
+$\Amap(\epsilon)=o(\epsilon^m)$ for every fixed $m$. In particular, this
+last display dominates $\Amap(\epsilon)$ for small enough $\epsilon$.
+
+Combining the three ranges proves \eqref{eq:supp-beta-kl}, with a constant
+that may depend on $\rho$.
+\end{proof}
+
+The sharp agnostic upper bound needs a stronger consequence of the same range
+analysis. Write
+\begin{equation*}
+ b_\epsilon=\Amap(\epsilon),\qquad
+ \Delta_\epsilon(q)=\Amap(q+\epsilon)-\Amap(q).
+\end{equation*}
+
+\begin{lemma}[Logarithmic separation]
+\label{lem:supp-separation}
+For every fixed $\rho>0$ and $\kappa>0$,
+\begin{equation}
+ \inf_{\substack{0\leq q\leq1-\epsilon:\\
+ \Amap(q)\geq\kappa\Delta_\epsilon(q)}}
+ \frac{\Delta_\epsilon(q)^2}
+ {\Amap(q)b_\epsilon\log(e/b_\epsilon)}
+ \longrightarrow\infty
+ \label{eq:supp-separation}
+\end{equation}
+as $\epsilon\downarrow0$.
+\end{lemma}
+
+\begin{proof}
+Retain $s=q+\epsilon$ and $\eta=\min\{\rho/4,1/4\}$. In Range 1 of the
+preceding proof, equation \eqref{eq:supp-ratio-small} implies
+\begin{equation*}
+ \frac{\Amap(q)}{\Delta_\epsilon(q)}=o(1)
+\end{equation*}
+uniformly. Hence the constraint in \eqref{eq:supp-separation} is empty in that
+range for all sufficiently small $\epsilon$.
+
+Suppose next that $q\geq\sqrt2\epsilon$ and $s\leq\eta$. Combine
+\eqref{eq:supp-increment-mid} with the upper sandwich bounds on
+$\Amap(q)$ and $b_\epsilon$ to get
+\begin{equation}
+ \frac{\Delta_\epsilon(q)^2}{\Amap(q)b_\epsilon}
+ \geq \frac{\rho^2\epsilon}{4e^2q^3}
+ \exp\left\{\frac\rho\epsilon-\frac\rho q\right\}.
+ \label{eq:supp-separation-mid}
+\end{equation}
+The right side is increasing in $q$ on this range because $q\leq\rho/4$.
+At $q=\sqrt2\epsilon$, it is at least
+\begin{equation*}
+ \frac{c_\rho}{\epsilon^2}
+ \exp\left\{\frac\rho\epsilon(1-1/\sqrt2)\right\}.
+\end{equation*}
+Also, Lemma~\ref{lem:supp-sandwich} gives
+$\log(e/b_\epsilon)=O_\rho(1/\epsilon)$. Thus
+\eqref{eq:supp-separation-mid}, divided by $\log(e/b_\epsilon)$, diverges
+uniformly.
+
+Finally, if $s>\eta$, the compact-range argument from Range 3 gives
+$\Delta_\epsilon(q)\geq m_\rho\epsilon$. Since $\Amap(q)\leq1$,
+\begin{equation*}
+ \frac{\Delta_\epsilon(q)^2}
+ {\Amap(q)b_\epsilon\log(e/b_\epsilon)}
+ \geq\frac{m_\rho^2\epsilon^2}
+ {b_\epsilon\log(e/b_\epsilon)}\longrightarrow\infty.
+\end{equation*}
+The three ranges prove the claim.
+\end{proof}
+
+\section{The Sharp Hybrid Agnostic Bound}
+\label{app:hybrid}
+
+We first record the ordinary-learning ingredient used in the main paper.
+
+\begin{lemma}[Small-error candidate]
+\label{lem:supp-small-error}
+Let $D_\delta=d+\log(1/\delta)$. There are universal constants $a_0,C_0$
+and an improper learner such that, for every binary class of VC dimension
+$d$, its output $h_{\rm sm}$ satisfies
+\begin{equation}
+ p_{h_{\rm sm}}-p_*
+ \leq a_0p_*+C_0\left(
+ \sqrt{\frac{p_*D_\delta}{n}}+\frac{D_\delta}{n}\right)
+ \label{eq:supp-small-error}
+\end{equation}
+with probability at least $1-\delta$.
+\end{lemma}
+
+\begin{proof}
+The first branch of \citet[Theorem 1.4]{asilis2025small} states that one
+learner has ordinary error at most
+\begin{equation*}
+ 2.1p_*+C_0\left(
+ \sqrt{\frac{p_*D_\delta}{n}}+\frac{D_\delta}{n}\right).
+\end{equation*}
+Subtracting $p_*$ proves the claim with $a_0=1.1$. If the infimum defining
+$p_*$ is not attained, use an arbitrarily close comparator and take a limit.
+\end{proof}
+
+The final sample split selects between two classifiers. The following
+two-point form of the localized bound will be used conditionally on the
+training blocks.
+
+\begin{lemma}[Relative validation]
+\label{lem:supp-validation}
+Let $g_1,g_2$ be fixed classifiers, and let $\widehat g$ minimize empirical
+error over them on $m$ fresh examples. With probability at least $1-\delta$,
+\begin{equation}
+ p_{\widehat g}-\min_{j\in\{1,2\}}p_{g_j}
+ \leq C_1\left(
+ \sqrt{\frac{p_{\min}\log(4/\delta)}m}
+ +\frac{\log(4/\delta)}m\right),
+ \label{eq:supp-validation}
+\end{equation}
+where $p_{\min}=\min_jp_{g_j}$.
+\end{lemma}
+
+\begin{proof}
+Apply the relative Bernoulli deviation inequality to each of the two fixed
+losses and take a union bound. Empirical optimality yields the same quadratic
+inequality as in the proof of Lemma~\ref{lem:supp-localized}, now with VC
+complexity replaced by $\log 2$. Solving it proves
+\eqref{eq:supp-validation} after changing a universal constant.
+\end{proof}
+
+\begin{theorem}[Sharp agnostic upper bound]
+\label{thm:supp-agnostic}
+Fix $\rho>0$. There are $C_\rho,\epsilon_\rho>0$ such that every binary class
+of finite VC dimension satisfies
+\begin{equation}
+ M^{\rm agn}_{\rm KL}(\epsilon,\delta,\cH)
+ \leq C_\rho\frac{d+\log(1/\delta)}{\Amap(\epsilon)}
+ \label{eq:supp-agnostic}
+\end{equation}
+for $0<\epsilon\leq\epsilon_\rho$.
+\end{theorem}
+
+\begin{proof}
+The case $d=0$ is immediate, so assume $d\geq1$. Set
+\begin{equation*}
+ b=b_\epsilon,\qquad D=d+\log(24/\delta).
+\end{equation*}
+Split the sample into three independent blocks of a common size $m$, ignoring
+at most two examples. On the first block run the learner from
+Lemma~\ref{lem:supp-small-error}. On the second block compute an ordinary ERM.
+On the third block choose the candidate with smaller empirical error.
+
+Let $p_*=\inf_{h\in\cH}p_h$. If $\Qmap(p_*)>1-\epsilon$, every output already
+has robust excess at most $\epsilon$. Otherwise put
+\begin{equation*}
+ q=\Qmap(p_*),\qquad
+ \Delta=\Delta_\epsilon(q).
+\end{equation*}
+Then $p_*=\Amap(q)$ and $p_*+\Delta=\Amap(q+\epsilon)$. Theorem
+\ref{thm:supp-beta} gives
+\begin{equation}
+ b\{p_*+\Delta\}\leq C_\rho\Delta^2.
+ \label{eq:supp-beta-consequences}
+\end{equation}
+In particular, $p_*b\leq C_\rho\Delta^2$ and $b\leq C_\rho\Delta$.
+
+Take $m\geq K_\rho D/b$, where $K_\rho$ will be a sufficiently large
+constant. Fix $\kappa=(12a_0)^{-1}$. If $p_*\leq\kappa\Delta$, then
+Lemma~\ref{lem:supp-small-error} and
+\eqref{eq:supp-beta-consequences} give
+\begin{equation*}
+ p_{h_{\rm sm}}-p_*
+ \leq\frac\Delta{12}
+ +C_\rho\left(\frac\Delta{\sqrt{K_\rho}}
+ +\frac\Delta{K_\rho}\right).
+\end{equation*}
+Thus this excess is at most $\Delta/3$ for large enough $K_\rho$.
+
+Suppose instead that $p_*>\kappa\Delta$. For the ERM block, define
+\begin{equation*}
+ \gamma_m=\frac{d\log(2em/d)+\log(48/\delta)}m.
+\end{equation*}
+Since $m\geq K_\rho D/b$ and
+$(d/D)\log(D/d)$ is bounded uniformly for $D/d\geq1$,
+\begin{equation}
+ \gamma_m\leq\frac{C}{K_\rho}b\log(e/b).
+ \label{eq:supp-gamma-b}
+\end{equation}
+Lemma~\ref{lem:supp-separation} makes the right side
+$o_\rho(\Delta^2/p_*)$, uniformly in the present regime. Lemma
+\ref{lem:supp-localized} therefore yields
+$p_{h_{\rm er}}-p_*\leq\Delta/3$ for sufficiently small $\epsilon$, after
+increasing $K_\rho$ if needed.
+
+We have proved that in either regime one candidate has error
+$p_{\min}\leq p_*+\Delta/3\leq p_*+\Delta$. Conditional on the first two
+blocks, Lemma~\ref{lem:supp-validation} and
+\eqref{eq:supp-beta-consequences} give
+\begin{equation*}
+ p_{\widehat g}-p_{\min}
+ \leq C_\rho\left(\frac\Delta{\sqrt{K_\rho}}
+ +\frac\Delta{K_\rho}\right)\leq\frac\Delta3.
+\end{equation*}
+The three events hold simultaneously with probability at least $1-\delta$.
+Consequently $p_{\widehat g}\leq p_*+2\Delta/3<p_*+\Delta$, and monotonicity
+gives
+\begin{equation*}
+ \Qmap(p_{\widehat g})-\Qmap(p_*)\leq\epsilon.
+\end{equation*}
+Since the total sample size is at most $3m+2$, this proves
+\eqref{eq:supp-agnostic}.
+\end{proof}
+
+Every realizable distribution is admissible in the agnostic model. The exact
+realizable lower bound therefore also lower-bounds agnostic sample complexity.
+Combining it with Theorem~\ref{thm:supp-agnostic} and
+Lemma~\ref{lem:supp-sandwich} proves the matching rate in the main paper.
+
+\section{Cressie--Read Boundary Layer}
+\label{app:boundary}
+
+For $k>1$, binary data processing and the two-level likelihood ratio from
+Proposition~\ref{prop:supp-event} show that the inverse lower branch
+$A_{k,\rho}(q)$ satisfies
+\begin{equation}
+ \begin{aligned}
+ q^kp^{1-k}+(1-q)^k(1-p)^{1-k}-1
+ &=k(k-1)\rho,\\
+ p&=A_{k,\rho}(q).
+ \end{aligned}
+ \label{eq:supp-cr}
+\end{equation}
+
+\begin{theorem}[Boundary asymptotic]
+\label{thm:supp-boundary}
+Fix $\rho>0$ and $\lambda>0$. Set
+$k_q=1+\lambda q/\rho$. Then
+\begin{equation}
+ A_{k_q,\rho}(q)=e^{-1}q
+ \exp\left\{-\frac\rho q\frac{\log(1+\lambda)}\lambda\right\}
+ (1+o(1)).
+ \label{eq:supp-boundary}
+\end{equation}
+For fixed $k>1$,
+\begin{equation}
+ A_{k,\rho}(q)
+ \sim q^{k/(k-1)}[k(k-1)\rho]^{-1/(k-1)}.
+ \label{eq:supp-fixed-k}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $k=1+\zeta$ and first take
+$\zeta=\lambda q/\rho$. Let
+\begin{equation*}
+ T=q^{1+\zeta}p^{-\zeta},
+ \qquad
+ C=(1-q)^{1+\zeta}(1-p)^{-\zeta}.
+\end{equation*}
+Equation \eqref{eq:supp-cr} gives
+\begin{equation}
+ T=1+(1+\zeta)\zeta\rho-C.
+ \label{eq:supp-T}
+\end{equation}
+Since $0<p<q$ and $\zeta=O(q)$,
+\begin{align*}
+ \log C
+ &=(1+\zeta)\log(1-q)-\zeta\log(1-p)\\
+ &=-q-\zeta q-\frac{q^2}{2}+\zeta p+O(q^3).
+\end{align*}
+Exponentiating cancels the displayed $q^2/2$ term and yields
+\begin{equation}
+ C=1-q-\zeta q+\zeta p+O(q^3).
+ \label{eq:supp-C}
+\end{equation}
+The first-order versions of \eqref{eq:supp-T} and \eqref{eq:supp-C} show that
+$T/q\to1+\lambda>1$. Since
+$T/q=\exp\{\zeta\log(q/p)\}$, this implies $p/q\to0$ faster than any power.
+Hence $\zeta p=o(q^2)$ in \eqref{eq:supp-C}. Using
+$\zeta=\lambda q/\rho$ in \eqref{eq:supp-T} now gives
+\begin{align*}
+ T
+ &=q(1+\lambda)+\frac{q^2}{\rho}(\lambda+\lambda^2)+o(q^2)\\
+ &=q(1+\lambda)\{1+\zeta+o(\zeta)\}.
+\end{align*}
+Therefore
+\begin{equation*}
+ \zeta\log\frac qp
+ =\log(1+\lambda)+\zeta+o(\zeta).
+\end{equation*}
+Solving for $p$ proves \eqref{eq:supp-boundary}.
+
+For fixed $k>1$, the common-event term in \eqref{eq:supp-cr} tends to one.
+Thus $q^kp^{1-k}\to k(k-1)\rho$. Solving for $p$ gives
+\eqref{eq:supp-fixed-k}.
+\end{proof}
+
+At $k=1$, Lemma~\ref{lem:supp-sandwich} gives the same boundary formula with
+$\log(1+\lambda)/\lambda$ continuously extended to one at $\lambda=0$.
+The logarithmic phase statement in the main paper follows immediately.
+
+\bibliography{references}
+
+\end{document}

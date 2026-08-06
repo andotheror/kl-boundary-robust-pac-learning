@@ -1,0 +1,501 @@
+\documentclass[twoside]{article}
+
+\usepackage[preprint]{aistats2027}
+\usepackage[round,authoryear]{natbib}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{url}
+
+\renewcommand{\bibname}{References}
+\renewcommand{\bibsection}{\subsubsection*{\bibname}}
+\bibliographystyle{apalike}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\kl}{\operatorname{kl}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\Rrob}{R_{\rho}}
+\newcommand{\Amap}{A_{\rho}}
+\newcommand{\Qmap}{Q_{\rho}}
+
+\begin{document}
+
+\runningauthor{}
+
+\twocolumn[
+\aistatstitle{The Exponential KL Boundary in Robust PAC Learning}
+
+\aistatsauthor{Pahan Dewasurendra}
+
+\aistatsaddress{Johns Hopkins University}
+]
+
+\begin{abstract}
+Distributionally robust PAC learning under Cressie--Read balls has polynomial
+sample complexity for every fixed order above one. The Kullback--Leibler
+endpoint was left open because it amplifies rare events on a different scale.
+We determine that endpoint.
+
+Let $\rho>0$ be fixed. For binary classification with zero-one loss, both
+realizable and agnostic KL-robust learning have sample complexity
+\[
+ \Theta_{\rho}\!\left(
+ \frac{e^{\rho/\epsilon}}{\epsilon}
+ \bigl(d+\log(1/\delta)\bigr)\right)
+\]
+samples, where $d$ is the VC dimension. The realizable statement is sharp
+without logarithmic factors. It follows from an exact reduction to ordinary
+PAC learning at the nominal accuracy
+$A_{\rho}(\epsilon)\sim e^{-1}\epsilon e^{-\rho/\epsilon}$.
+The agnostic result requires a different argument. Relative-VC control of ERM
+loses a factor of order $1/\epsilon$ at this singular endpoint. We combine a
+recent small-error improper learner with ERM. A new inverse-geometry dichotomy
+shows that multiplicative comparator slack is harmless exactly where the ERM
+logarithm is costly, and conversely. Validation between the two candidates
+gives the same sharp rate as in the realizable case.
+
+We also resolve the singular transition from Cressie--Read to KL. If the order
+is $k=1+\lambda\epsilon/\rho$, then the inverse nominal scale has exponent
+$(\rho/\epsilon)\log(1+\lambda)/\lambda$. This boundary layer interpolates
+continuously between KL and every near-KL polynomial regime, and shows that
+the limits $k\downarrow1$ and $\epsilon\downarrow0$ do not commute.
+\end{abstract}
+
+\section{Introduction}
+
+Distributionally robust learning protects a predictor against changes from a
+nominal distribution $P$ to any $Q$ in a divergence ball
+\citep{bental2013robust,duchi2021uniform}. For zero-one loss and an
+$f$-divergence ball, the robust risk depends on a classifier only through its
+ordinary error probability \citep{hu2018robust,jiang2016chance}. Robust ERM is
+therefore ordinary ERM. This qualitative equivalence does not imply equal
+sample complexity. Robustness can strongly amplify a small error in estimating
+an ordinary error probability.
+
+This amplification has recently been characterized for the Cressie--Read
+family of orders $k>1$. The $\chi^2$ case was initiated by
+\citet{zhou2023sample}. General robust-risk estimation bounds were developed by
+\citet{duchi2021uniform} and \citet{zhou2026rademacher}. Very recent work gives
+nearly tight VC sample complexities for every fixed $k>1$
+\citep{aignerhorev2026sample}. At fixed radius, the realizable dependence is
+$\epsilon^{-k/(k-1)}$. The agnostic exponent is the larger of
+$2$ and $k/(k-1)$.
+
+The KL divergence is the endpoint $k=1$, but it is not obtained by substituting
+$k=1$ into these rates. If an event has nominal probability $p$, a KL ball of
+fixed positive radius can inflate it to order $1/\log(1/p)$. Thus polynomially
+small nominal errors retain constant-order robust risk. The KL endpoint and
+its possibly non-polynomial PAC complexity were posed explicitly as an open
+problem by \citet[Section 4.1]{aignerhorev2026sample}.
+
+\paragraph{Contributions.}
+We solve the KL endpoint and identify the boundary layer that separates it
+from fixed Cressie--Read orders.
+
+First, we define $\Amap(q)$ as the smaller Bernoulli probability $p$ satisfying
+$\kl(q\|p)=\rho$. The realizable KL-robust problem at accuracy $\epsilon$ is
+\emph{exactly} the ordinary realizable PAC problem at accuracy
+$\Amap(\epsilon)$. The inverse scale obeys
+\begin{equation}
+ e^{-1}q e^{-\rho/q}\leq \Amap(q)\leq q e^{-\rho/q},
+ \qquad
+ \Amap(q)\sim e^{-1}q e^{-\rho/q}.
+ \label{eq:intro-inverse}
+\end{equation}
+Combining this identity with the optimal realizable PAC theorem of
+\citet{hanneke2016optimal} gives the sharp exponential rate.
+
+Second, we determine the agnostic complexity without a polynomial-prefactor
+gap. Constant factors in robust accuracy matter exponentially. We therefore
+work with the full inverse increment of size $\epsilon$. Its normalized square
+is $\Theta_\rho(\Amap(\epsilon))$, but ERM alone introduces
+$\log(1/\Amap(\epsilon))=\Theta_\rho(1/\epsilon)$. We prove a stronger
+dichotomy for the inverse increments and combine two ordinary classifiers. One
+is the small-error improper learner of \citet{asilis2025small}, and the other is
+ERM. The former wins when the comparator error is negligible relative to the
+needed increment. The latter wins everywhere else because the increment then
+absorbs its logarithm. A relative validation step preserves the rate. The
+realizable subclass supplies the matching lower bound.
+
+Third, we study an order $k$ that approaches one with the target accuracy.
+For $k=1+\lambda\epsilon/\rho$ and fixed $\lambda>0$, the inverse scale is
+\begin{equation}
+ e^{-1}\epsilon\exp\!\left\{-\frac{\rho}{\epsilon}
+ \frac{\log(1+\lambda)}{\lambda}\right\}(1+o(1)).
+ \label{eq:intro-boundary}
+\end{equation}
+The continuous endpoint $\lambda=0$ is \eqref{eq:intro-inverse}. This gives a
+phase diagram between polynomial and exponential robust learning.
+
+\begin{table}[t]
+\centering
+\caption{Fixed-radius dependence on accuracy, suppressing dimension,
+confidence, and logarithmic factors. Here $k^*=k/(k-1)$.}
+\label{tab:rates}
+\small
+\begin{tabular}{lcc}
+\toprule
+Uncertainty & Realizable & Agnostic \\
+\midrule
+None & $\epsilon^{-1}$ & $\epsilon^{-2}$ \\
+Cressie--Read, $k>1$ & $\epsilon^{-k^*}$ &
+$\epsilon^{-(k^*\vee2)}$ \\
+KL, this work & $\epsilon^{-1}e^{\rho/\epsilon}$ &
+$\epsilon^{-1}e^{\rho/\epsilon}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Problem Setup}
+\label{sec:setup}
+
+Let $\cH$ be a class of measurable classifiers $h:\mathcal X\to\{-1,1\}$.
+For a distribution $P$ on $\mathcal X\times\{-1,1\}$, write
+\[
+ p_h=\err_P(h)=P(h(X)\neq Y).
+\]
+The KL uncertainty set and robust zero-one risk are
+\begin{align}
+ \mathcal U_\rho(P)&=\{Q\ll P:\KL(Q\|P)\leq\rho\},\nonumber\\
+ \Rrob(h,P)&=\sup_{Q\in\mathcal U_\rho(P)}
+ Q(h(X)\neq Y).
+ \label{eq:robust-risk}
+\end{align}
+The direction $\KL(Q\|P)$ allows adversarial reweighting without placing mass
+outside the support of $P$.
+
+We use the distribution-free realizable and agnostic sample complexities from
+\citet{aignerhorev2026sample}. In the realizable case, some $h^*\in\cH$ has
+$p_{h^*}=0$, and the learner must return $g$ with $\Rrob(g,P)\leq\epsilon$ with
+probability at least $1-\delta$. In the agnostic case, the requirement is
+\[
+ \Rrob(g,P)-\inf_{h\in\cH}\Rrob(h,P)\leq\epsilon.
+\]
+The output may be improper unless stated otherwise. We denote the two minimax
+sample complexities by $M^{\rm real}_{\rm KL}$ and $M^{\rm agn}_{\rm KL}$.
+
+For $p,q\in[0,1]$, let
+\[
+ \kl(q\|p)=q\log\frac qp+(1-q)\log\frac{1-q}{1-p}
+\]
+with the usual endpoint conventions.
+
+\section{Event Inflation and Its Inverse}
+\label{sec:event}
+
+The next proposition records the binary reduction and fixes the notation used
+throughout the paper.
+
+\begin{proposition}[KL event inflation]
+\label{prop:event}
+For $p\in[0,1]$, define
+\begin{equation}
+ \Qmap(p)=\max\{q\in[p,1]:\kl(q\|p)\leq\rho\}.
+ \label{eq:Q-def}
+\end{equation}
+Then $\Rrob(h,P)=\Qmap(p_h)$. The map $\Qmap$ is continuous and increasing,
+is strictly increasing on $[0,e^{-\rho})$, and equals one on
+$[e^{-\rho},1]$.
+\end{proposition}
+
+The data-processing inequality gives the upper bound in the proposition.
+Equality is attained by a likelihood ratio that is constant on the error event
+and its complement. This reduction is known for general $f$-divergences
+\citep{jiang2016chance,hu2018robust}. We include a proof in the supplement.
+
+Let $\Amap:[0,1]\to[0,e^{-\rho}]$ be the inverse lower branch, defined by
+\begin{equation}
+ \Amap(0)=0,\qquad \kl(q\|\Amap(q))=\rho\quad(0<q\leq1).
+ \label{eq:A-def}
+\end{equation}
+Thus $\Qmap(\Amap(q))=q$. This inverse is the nominal error that can be
+inflated to robust error $q$.
+
+\begin{lemma}[Rare-event scale]
+\label{lem:rare}
+For every $q\in(0,1)$,
+\begin{equation}
+ e^{-1}q e^{-\rho/q}\leq\Amap(q)\leq q e^{-\rho/q}.
+ \label{eq:A-sandwich}
+\end{equation}
+For fixed $\rho>0$, as $q\downarrow0$,
+\begin{equation}
+ \Amap(q)=e^{-1}q e^{-\rho/q}(1+o(1)).
+ \label{eq:A-asymptotic}
+\end{equation}
+\end{lemma}
+
+To see the sandwich, set $p=\Amap(q)$. The second term in
+$\kl(q\|p)$ lies between $-q$ and zero. Hence
+$\rho\leq q\log(q/p)\leq\rho+q$. The asymptotic follows by expanding that
+second term as $-q+o(q)$.
+
+\section{Exact Realizable Complexity}
+\label{sec:realizable}
+
+Monotonicity turns the inverse event scale into an exact experiment-level
+reduction, not only a rate comparison.
+
+\begin{theorem}[Exact realizable reduction]
+\label{thm:real}
+For every hypothesis class $\cH$ and every $\epsilon,\delta\in(0,1)$,
+\begin{equation}
+ M^{\rm real}_{\rm KL}(\epsilon,\delta,\cH)
+ =M^{\rm real}_{\rm PAC}(\Amap(\epsilon),\delta,\cH).
+ \label{eq:exact-reduction}
+\end{equation}
+If $\operatorname{VC}(\cH)=d<\infty$ and $|\cH|\geq3$, then for sufficiently
+small $\epsilon$ and $\delta$,
+\begin{equation}
+ M^{\rm real}_{\rm KL}(\epsilon,\delta,\cH)
+ =\Theta\!\left(\frac{d+\log(1/\delta)}{\Amap(\epsilon)}\right).
+ \label{eq:real-rate-A}
+\end{equation}
+Consequently, for fixed $\rho>0$,
+\begin{equation}
+ M^{\rm real}_{\rm KL}
+ =\Theta_\rho\!\left(
+ \frac{e^{\rho/\epsilon}}{\epsilon}
+ [d+\log(1/\delta)]\right).
+ \label{eq:real-rate}
+\end{equation}
+\end{theorem}
+
+Indeed, $\Qmap(p_g)\leq\epsilon$ if and only if
+$p_g\leq\Amap(\epsilon)$. Thus every learner satisfies one guarantee exactly
+when it satisfies the other. Equation \eqref{eq:real-rate-A} follows from the
+optimal classical PAC sample complexity \citep{hanneke2016optimal}, including
+its lower bound. Lemma~\ref{lem:rare} gives \eqref{eq:real-rate}.
+
+Theorem~\ref{thm:real} shows that finite VC dimension still yields a finite
+sample bound for every fixed accuracy. It also shows that any definition of
+robust PAC learnability requiring polynomial dependence on $1/\epsilon$ fails
+at every fixed positive KL radius for nontrivial classes. This differs from
+all fixed Cressie--Read orders above one.
+
+\section{Sharp Agnostic Complexity}
+\label{sec:agnostic}
+
+In agnostic learning, the comparator can have any ordinary error. Put
+\begin{equation}
+ b_\epsilon=\Amap(\epsilon),\qquad
+ \Delta_\epsilon(q)=\Amap(q+\epsilon)-\Amap(q)
+ \label{eq:increment}
+\end{equation}
+for $0\leq q\leq1-\epsilon$. If the optimal robust risk is $q$, then
+$\Delta_\epsilon(q)$ is exactly the additional ordinary error that exhausts
+the robust excess budget.
+
+Relative VC bounds control ordinary ERM through
+\begin{equation}
+ p_{\widehat h}-p_*
+ \lesssim \sqrt{p_*\gamma_n}+\gamma_n,
+ \quad
+ \gamma_n=\frac{d\log(2en/d)+\log(8/\delta)}n.
+ \label{eq:localized-erm}
+\end{equation}
+This is the standard relative VC inequality combined with empirical
+optimality \citep{boucheron2005classification,aignerhorev2026sample}.
+The inverse-increment modulus relevant to this inequality is
+\begin{equation}
+ \beta_\rho(\epsilon)=
+ \inf_{0\leq q\leq1-\epsilon}
+ \frac{\Delta_\epsilon(q)^2}{\Amap(q+\epsilon)}.
+ \label{eq:beta}
+\end{equation}
+
+\begin{theorem}[KL inverse geometry]
+\label{thm:beta-kl}
+Fix $\rho>0$. For all sufficiently small $\epsilon$,
+\begin{equation}
+ \beta_\rho(\epsilon)=\Theta_\rho(b_\epsilon).
+ \label{eq:beta-kl}
+\end{equation}
+Moreover, for every fixed $\kappa>0$,
+\begin{equation}
+ \inf_{\substack{0\leq q\leq1-\epsilon:\\
+ \Amap(q)\geq\kappa\Delta_\epsilon(q)}}
+ \frac{\Delta_\epsilon(q)^2}
+ {\Amap(q)b_\epsilon\log(e/b_\epsilon)}
+ \longrightarrow\infty.
+ \label{eq:dichotomy}
+\end{equation}
+\end{theorem}
+
+The first statement says that the hardest local variance scale is the
+realizable endpoint $q=0$. It would give an ERM bound with an extra factor
+$\log(e/b_\epsilon)=\Theta_\rho(1/\epsilon)$, so it does not by itself prove
+the sharp prefactor. The second statement removes this obstruction. It says
+that wherever the comparator error is not negligible relative to the required
+increment, the increment has enough slack to absorb the ERM logarithm.
+
+Here is the proof geometry. When $q=O(\epsilon)$, the exponential sandwich
+\eqref{eq:A-sandwich} makes $\Amap(q)/\Amap(q+\epsilon)$ uniformly negligible.
+For the remaining small-$q$ range, implicit differentiation gives
+\begin{equation}
+ \Amap'(q)=
+ \frac{p(1-p)}{q-p}
+ \log\frac{q(1-p)}{p(1-q)}
+ \geq \frac{\rho p}{2q^2},
+ \label{eq:A-derivative}
+\end{equation}
+where $p=\Amap(q)$. Integration and \eqref{eq:A-sandwich} prove both
+\eqref{eq:beta-kl} and the divergent ratio in \eqref{eq:dichotomy}. On a
+compact range away from zero, $\Amap'$ has a positive minimum while
+$b_\epsilon$ is smaller than every power of $\epsilon$. Complete uniform
+details are in the supplement.
+
+The other ingredient is recent small-error agnostic learning. A consequence
+of \citet[Theorem 1.4]{asilis2025small} is the following. If
+$D_\delta=d+\log(1/\delta)$, there is an improper learner producing
+$h_{\rm sm}$ such that
+\begin{equation}
+ p_{h_{\rm sm}}-p_*
+ \leq a_0p_*+C_0\left(
+ \sqrt{\frac{p_*D_\delta}{n}}+\frac{D_\delta}{n}\right)
+ \label{eq:small-error}
+\end{equation}
+with probability at least $1-\delta$, for universal constants $a_0,C_0$.
+The multiplicative term is unavoidable in their small-error regime and is not
+generally an excess-risk guarantee. Earlier work gives exact-comparator bounds
+away from the smallest error scales \citep{hanneke2024revisiting}. The KL
+dichotomy lets us use the two types of control where each is strongest.
+
+\begin{theorem}[Agnostic KL complexity]
+\label{thm:agnostic}
+Fix $\rho>0$ and let $\operatorname{VC}(\cH)=d<\infty$. There are
+$C_\rho,\epsilon_\rho>0$ such that
+\begin{equation}
+ M^{\rm agn}_{\rm KL}(\epsilon,\delta,\cH)
+ \leq C_\rho\frac{d+\log(1/\delta)}{\Amap(\epsilon)}
+ \label{eq:agn-upper}
+\end{equation}
+for $0<\epsilon\leq\epsilon_\rho$. If $|\cH|\geq3$, a matching lower bound
+holds. Consequently,
+\begin{equation}
+ M^{\rm agn}_{\rm KL}(\epsilon,\delta,\cH)
+ =\Theta_\rho\!\left(
+ \frac{e^{\rho/\epsilon}}{\epsilon}
+ [d+\log(1/\delta)]\right).
+ \label{eq:agn-rate}
+\end{equation}
+\end{theorem}
+
+For the upper bound, split the sample into three constant fractions. Train
+$h_{\rm sm}$ on the first, ordinary ERM $h_{\rm er}$ on the second, and use
+the third to choose the lower empirical-error candidate. Let
+$q=\Qmap(p_*)\leq1-\epsilon$ and $\Delta=\Delta_\epsilon(q)$. At sample size
+$n\asymp_\rho D_\delta/b_\epsilon$, Theorem~\ref{thm:beta-kl} controls every
+square-root term at scale $\Delta$. If $p_*\leq\kappa\Delta$, then
+\eqref{eq:small-error} controls $h_{\rm sm}$. Otherwise
+\eqref{eq:dichotomy} makes the ERM quantity in \eqref{eq:localized-erm}
+$o(\Delta^2/p_*)$, so $h_{\rm er}$ is controlled. Increasing the sample
+constant makes the better candidate's excess at most $\Delta/3$. Relative
+concentration over two fixed candidates makes validation cost another
+$\Delta/3$. Thus the selected error is below $\Amap(q+\epsilon)$, which is
+the required robust guarantee. The case $q>1-\epsilon$ is automatic.
+
+The lower bound restricts to realizable distributions and invokes
+Theorem~\ref{thm:real}. Hence the exact agnostic rate is already forced by the
+zero-comparator endpoint, even though attaining it requires an improper
+small-error learner. This differs from fixed orders $k\geq2$, where interior
+error scales can determine the agnostic rate \citep{aignerhorev2026sample}.
+
+\section{The Cressie--Read Boundary Layer}
+\label{sec:boundary}
+
+For $k>1$, let
+\[
+ f_k(t)=\frac{t^k-kt+k-1}{k(k-1)}
+\]
+and let $A_{k,\rho}(q)$ be the lower nominal event probability whose robust
+inflation under an $f_k$ ball is $q$. Binary data processing gives the defining
+equation
+\begin{equation}
+ q^kp^{1-k}+(1-q)^k(1-p)^{1-k}-1=k(k-1)\rho,
+ \label{eq:cr-binary}
+\end{equation}
+with $p=A_{k,\rho}(q)$.
+
+\begin{theorem}[Near-KL boundary]
+\label{thm:boundary}
+Fix $\rho>0$ and $\lambda>0$. Let
+$k_q=1+\lambda q/\rho$. As $q\downarrow0$,
+\begin{equation}
+ \begin{aligned}
+ A_{k_q,\rho}(q)
+ &=e^{-1}q\exp\!\left\{-\frac{\rho}{q}h(\lambda)\right\}
+ (1+o(1)),\\
+ h(\lambda)&=\frac{\log(1+\lambda)}{\lambda}.
+ \end{aligned}
+ \label{eq:boundary}
+\end{equation}
+At the continuous endpoint $\lambda=0$, define $k_q=1$ and $h(0)=1$.
+Then \eqref{eq:boundary} remains valid by Lemma~\ref{lem:rare}.
+\end{theorem}
+
+For the proof, put $k=1+\eta$ and $p=A_{k,\rho}(q)$. Expanding the second term
+of \eqref{eq:cr-binary}, with $\eta=\lambda q/\rho$, yields
+\[
+ q^kp^{1-k}
+ =q(1+\lambda)[1+\eta+o(\eta)].
+\]
+Since $q^kp^{1-k}=q\exp\{\eta\log(q/p)\}$, taking logarithms proves
+\eqref{eq:boundary}. The second-order term $1+\eta$ produces the prefactor
+$e^{-1}$.
+
+For comparison, if $k>1$ is fixed, \eqref{eq:cr-binary} gives
+\begin{equation}
+ A_{k,\rho}(q)
+ \sim q^{k/(k-1)}[k(k-1)\rho]^{-1/(k-1)}.
+ \label{eq:fixed-k}
+\end{equation}
+This is the inverse form of the known polynomial realizable rate. The boundary
+parameter $\lambda=(k-1)\rho/q$ distinguishes the two limits. In particular,
+\begin{equation}
+ \lim_{q\downarrow0}\frac q\rho
+ \log\frac{q}{A_{k,\rho}(q)}
+ =\begin{cases}
+ 1,&k=1,\\
+ 0,&k>1\text{ fixed},
+ \end{cases}
+ \label{eq:noncommuting}
+\end{equation}
+while $k=1+\lambda q/\rho$ gives the full interpolation $h(\lambda)$.
+Thus the order-one endpoint is a singular boundary, rather than a fixed-order
+rate with a large exponent.
+
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+KL robustness makes rare classification errors extraordinarily expensive.
+At fixed radius, driving robust risk below $\epsilon$ requires a nominal error
+near $\epsilon e^{-\rho/\epsilon}$. The exponential sample law is therefore
+not caused by a loose robust-risk estimator. It follows from an exact reduction
+to ordinary PAC learning. The agnostic theorem shows that an interior
+comparator does not create a harder exponential scale.
+
+The result also clarifies the role of the ambiguity model. A KL ball permits
+arbitrary reweighting of the joint input-label distribution on its support.
+This is intentionally conservative and may not represent structured covariate
+or label shifts. The exponential law is a property of that model, not a claim
+that every practical distribution shift requires exponentially many samples.
+
+Our results are information-theoretic. ERM can be computationally hard for a
+general VC class. The paper treats zero-one loss and a fixed positive radius.
+When $\rho$ decreases with $\epsilon$, the inverse map itself gives the relevant
+interpolation, but a complete uniform phase diagram in $(\rho,\epsilon,k)$ is
+beyond our fixed-radius theorems. The agnostic upper bound is improper and uses
+the small-error learner of \citet{asilis2025small} as a black box. Determining
+whether a simpler learner attains the same sharp rate is open.
+
+\bibliography{references}
+
+\end{document}
