@@ -50,6 +50,5 @@ distributionally robust learning, PAC learning, VC dimension, Kullback--Leibler 
 
 ## Files
 
-- `main_old_2026-08-06.pdf`, the paper as first published, with its OpenTimestamps proof `main_old_2026-08-06.pdf.ots`.
-- `supplement_old_2026-08-06.pdf`, the supplement as first published, with its OpenTimestamps proof `supplement_old_2026-08-06.pdf.ots`.
-- source: `aistats2027.sty`, `main.tex`, `references.bib`, `supplement.tex`.
+- source: `aistats2027.sty`, `main_2026-08-06.tex`, `references.bib`, `supplement_2026-08-06.tex`.
+- also: `main_2026-08-06.pdf`, `supplement_2026-08-06.pdf`.
