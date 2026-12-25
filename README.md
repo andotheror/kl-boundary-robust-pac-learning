@@ -1,5 +1,9 @@
 # The Exponential KL Boundary in Robust PAC Learning
 
+How many training examples does robust classification require when a test distribution can differ from the training distribution within a relative entropy ball?
+
+[Full text](https://andotheror.github.io/p/the-exponential-kl-boundary-in-robust-pac-learning.pdf) | [Paper page](https://andotheror.github.io/p/the-exponential-kl-boundary-in-robust-pac-learning.html) | [DOI](https://doi.org/10.5281/zenodo.21827354)
+
 ## Abstract
 
 Distributionally robust PAC learning under Cressie--Read balls has polynomial sample complexity for every fixed order above one. The Kullback--Leibler endpoint was left open because it amplifies rare events on a different scale. We determine that endpoint.
